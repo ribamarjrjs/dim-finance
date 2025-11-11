@@ -4,8 +4,7 @@ services:
     name: dim-finance-db
     env: postgres
     plan: free # Plano gratuito do Render
-    postgres:
-      version: "14"
+    version: "14"
 
   # Serviço para a Aplicação Web Flask
   - type: web
