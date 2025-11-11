@@ -1,0 +1,548 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Dim Finance{% endblock %}
+
+{% block content %}
+
+    <!-- TÍTULO DA PÁGINA -->
+    <h2 class="page-title">Dashboard</h2>
+
+    <!-- MENSAGENS FLASH -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'danger' else 'success' if category == 'success' else 'warning' if category == 'warning' else 'info' }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- SALDOS -->
+    <div class="row text-center mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card p-3">
+                <h5>Receitas</h5>
+                <h3 class="text-success">R$ {{ '%.2f'|format(receitas) }}</h3>
+                <button class="btn btn-sm btn-success mt-2" onclick="adicionarReceita()">+ Adicionar Receita</button>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card p-3">
+                <h5>Despesas</h5>
+                <h3 class="text-danger">R$ {{ '%.2f'|format(despesas) }}</h3>
+                <button class="btn btn-sm btn-danger mt-2" onclick="adicionarDespesa()">+ Adicionar Despesa</button>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card p-3">
+                <h5>Saldo Atual</h5>
+                <h3 class="text-primary">R$ {{ '%.2f'|format(saldo) }}</h3>
+                <a href="{{ url_for('extrato') }}" class="btn btn-sm btn-outline-primary mt-2">Ver Extrato</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- LANÇAMENTOS -->
+    <div class="card p-4 mb-4" id="formLancamento" style="display: none;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5>🧾 Novo Lançamento</h5>
+            <button type="button" class="btn-close" onclick="fecharFormulario()"></button>
+        </div>
+        <form action="/add_transacao" method="post" class="row g-3" id="formTransacao">
+            {{ csrf_token() }}
+            <div class="col-md-2">
+                <label class="form-label small text-muted">Tipo</label>
+                <select name="tipo" id="tipoTransacao" class="form-select" required onchange="atualizarCategorias()">
+                    <option value="receita">Receita</option>
+                    <option value="despesa">Despesa</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted">Categoria</label>
+                <select name="categoria" id="categoriaTransacao" class="form-select">
+                    <option value="">Selecione...</option>
+                    <!-- Opções serão preenchidas dinamicamente pelo JavaScript -->
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small text-muted">Descrição</label>
+                <input type="text" name="descricao" class="form-control" placeholder="Ex: Salário, Aluguel..." required>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted">Valor</label>
+                <input type="number" step="0.01" name="valor" class="form-control" placeholder="0.00" required>
+            </div>
+            <div class="col-md-1 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">Adicionar</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- BARRA DE METAS -->
+    {% if metas %}
+    <div class="card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">🎯 Minhas Metas</h5>
+            <a href="{{ url_for('metas') }}" class="btn btn-sm btn-outline-primary">Ver Todas</a>
+        </div>
+        <div class="row g-3">
+            {% for meta in metas %}
+            <div class="col-12">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1 me-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong class="text-dark">{{ meta.nome }}</strong>
+                            <small class="text-muted">
+                                R$ {{ '%.2f'|format(meta.valor_atual) }} / R$ {{ '%.2f'|format(meta.valor_objetivo) }}
+                            </small>
+                        </div>
+                        {% set progresso = (meta.valor_atual / meta.valor_objetivo) * 100 if meta.valor_objetivo > 0 else 0 %}
+                        {% set progresso = 100 if progresso > 100 else progresso %}
+                        <div class="progress" style="height: 28px; border-radius: 8px; background-color: #e9ecef;">
+                            <div class="progress-bar bg-success d-flex align-items-center justify-content-center" 
+                                 role="progressbar" 
+                                 style="width: {{ progresso }}%; font-weight: 600; font-size: 0.85rem;" 
+                                 aria-valuenow="{{ progresso }}" 
+                                 aria-valuemin="0" 
+                                 aria-valuemax="100">
+                                {{ '%.0f'|format(progresso) }}%
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between mt-1">
+                            <small class="text-muted">
+                                {% if meta.data_limite %}
+                                <i class="bi bi-calendar-event"></i> {{ meta.data_limite.strftime('%d/%m/%Y') }}
+                                {% else %}
+                                &nbsp;
+                                {% endif %}
+                            </small>
+                            <small class="text-muted">
+                                {% set faltam = meta.valor_objetivo - meta.valor_atual %}
+                                Faltam: R$ {{ '%.2f'|format(faltam if faltam > 0 else 0) }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- GRÁFICO -->
+    <div class="card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5>📈 Evolução Financeira (Últimos 6 Meses)</h5>
+        </div>
+        <div style="position: relative; height: 400px;">
+            <canvas id="graficoFinanceiro"></canvas>
+        </div>
+    </div>
+
+    <!-- CONTAS A PAGAR -->
+    <div class="card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5>💸 Contas a Pagar ({{ total_contas_pagar }})</h5>
+            <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addContaPagarModal">+ Adicionar</button>
+        </div>
+        {% if contas_pagar %}
+        <ul class="list-group">
+            {% for c in contas_pagar %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>{{ c[1] }}</strong><br>
+                    <small class="text-muted">R$ {{ '%.2f'|format(c[2]) }} — Vence em {{ c[3] }}</small>
+                </div>
+                <form action="/pagar_conta/{{ c[0] }}" method="post" class="d-inline pagar-conta-form" data-descricao="{{ c[1] }}" data-valor="{{ c[2] }}">
+                    {{ csrf_token() }}
+                    <button type="submit" class="btn btn-success btn-sm">Pagar</button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted">Nenhuma conta a pagar pendente.</p>
+        {% endif %}
+    </div>
+
+    <!-- VALORES A RECEBER -->
+    <div class="card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5>💰 Valores a Receber ({{ total_valores_receber }})</h5>
+            <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addValorReceberModal">+ Adicionar</button>
+        </div>
+        {% if valores_receber %}
+        <ul class="list-group">
+            {% for v in valores_receber %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>{{ v[1] }}</strong><br>
+                    <small class="text-muted">R$ {{ '%.2f'|format(v[2]) }} — Recebe em {{ v[3] }}</small>
+                </div>
+                <form action="/receber_valor/{{ v[0] }}" method="post" class="d-inline receber-valor-form" data-descricao="{{ v[1] }}" data-valor="{{ v[2] }}">
+                    {{ csrf_token() }}
+                    <button type="submit" class="btn btn-success btn-sm">Receber</button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted">Nenhum valor a receber pendente.</p>
+        {% endif %}
+    </div>
+
+    <!-- ÚLTIMAS TRANSAÇÕES -->
+    <div class="card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5>📋 Últimas Transações</h5>
+            {% if ultimas_transacoes %}
+            <a href="{{ url_for('extrato') }}" class="btn btn-sm btn-outline-primary">Ver Todas</a>
+            {% endif %}
+        </div>
+        {% if ultimas_transacoes %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Tipo</th>
+                        <th>Categoria</th>
+                        <th>Descrição</th>
+                        <th class="text-end">Valor</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transacao in ultimas_transacoes %}
+                    <tr>
+                        <td>{{ transacao.data.strftime('%d/%m/%Y') }}</td>
+                        <td>
+                            {% if transacao.tipo == "receita" %}
+                                <span class="badge" style="background-color: #10b981; color: white; padding: 5px 10px; border-radius: 5px; font-size: 0.85rem;">Receita</span>
+                            {% else %}
+                                <span class="badge" style="background-color: #ef4444; color: white; padding: 5px 10px; border-radius: 5px; font-size: 0.85rem;">Despesa</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small class="text-muted">{{ transacao.categoria or '-' }}</small>
+                        </td>
+                        <td>{{ transacao.descricao }}</td>
+                        <td class="text-end">
+                            <strong class="text-{{ 'success' if transacao.tipo == 'receita' else 'danger' }}">
+                                {{ '+' if transacao.tipo == 'receita' else '-' }} R$ {{ '%.2f'|format(transacao.valor) }}
+                            </strong>
+                        </td>
+                        <td class="text-center">
+                            <a href="{{ url_for('editar_transacao', transacao_id=transacao.id) }}" class="btn btn-sm btn-outline-primary" title="Editar">
+                                ✏️
+                            </a>
+                            <form action="{{ url_for('excluir_transacao', transacao_id=transacao.id) }}" method="post" class="d-inline" onsubmit="return confirm('Tem certeza que deseja excluir esta transação?');">
+                                {{ csrf_token() }}
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Excluir">
+                                    🗑️
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <p class="text-muted mb-3">Nenhuma transação cadastrada ainda.</p>
+            <p class="text-muted small">Adicione uma receita ou despesa acima para começar!</p>
+        </div>
+        {% endif %}
+    </div>
+
+<!-- MODAL CONTA A PAGAR -->
+<div class="modal fade" id="addContaPagarModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Adicionar Conta a Pagar</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form action="/add_conta_pagar" method="post">
+                    {{ csrf_token() }}
+                    <div class="mb-3">
+                        <label>Descrição</label>
+                        <input type="text" name="descricao" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Valor</label>
+                        <input type="number" step="0.01" name="valor" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Data de Vencimento</label>
+                        <input type="date" name="data_vencimento" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Salvar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL VALOR A RECEBER -->
+<div class="modal fade" id="addValorReceberModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Adicionar Valor a Receber</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form action="/add_valor_receber" method="post">
+                    {{ csrf_token() }}
+                    <div class="mb-3">
+                        <label>Descrição</label>
+                        <input type="text" name="descricao" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Valor</label>
+                        <input type="number" step="0.01" name="valor" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Data de Recebimento</label>
+                        <input type="date" name="data_recebimento" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Salvar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Funções para adicionar receita/despesa
+    // Categorias
+    const categoriasReceitas = ['Salário', 'Freelance', 'Investimentos', 'Vendas', 'Outros'];
+    const categoriasDespesas = ['Alimentação', 'Transporte', 'Moradia', 'Saúde', 'Educação', 'Lazer', 'Compras', 'Contas', 'Impostos', 'Metas', 'Outros'];
+
+    function atualizarCategorias() {
+        const tipoSelect = document.getElementById('tipoTransacao');
+        const categoriaSelect = document.getElementById('categoriaTransacao');
+        const tipo = tipoSelect.value;
+        
+        // Limpar opções atuais
+        categoriaSelect.innerHTML = '<option value="">Selecione...</option>';
+        
+        // Adicionar categorias conforme o tipo
+        const categorias = tipo === 'receita' ? categoriasReceitas : categoriasDespesas;
+        categorias.forEach(categoria => {
+            const option = document.createElement('option');
+            option.value = categoria;
+            option.textContent = categoria;
+            categoriaSelect.appendChild(option);
+        });
+    }
+
+    function adicionarReceita() {
+        const formLancamento = document.getElementById('formLancamento');
+        const tipoSelect = document.getElementById('tipoTransacao');
+        tipoSelect.value = 'receita';
+        atualizarCategorias();
+        formLancamento.style.display = 'block';
+        formLancamento.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        // Focar no campo de descrição
+        setTimeout(() => {
+            formLancamento.querySelector('input[name="descricao"]').focus();
+        }, 100);
+    }
+
+    function adicionarDespesa() {
+        const formLancamento = document.getElementById('formLancamento');
+        const tipoSelect = document.getElementById('tipoTransacao');
+        tipoSelect.value = 'despesa';
+        atualizarCategorias();
+        formLancamento.style.display = 'block';
+        formLancamento.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        // Focar no campo de descrição
+        setTimeout(() => {
+            formLancamento.querySelector('input[name="descricao"]').focus();
+        }, 100);
+    }
+
+    function fecharFormulario() {
+        const formLancamento = document.getElementById('formLancamento');
+        const formTransacao = document.getElementById('formTransacao');
+        if (formLancamento) {
+            formLancamento.style.display = 'none';
+        }
+        if (formTransacao) {
+            formTransacao.reset();
+        }
+    }
+
+
+    // Dados do gráfico
+    const mesesGrafico = {{ meses_grafico | tojson | safe }};
+    const receitasGrafico = {{ receitas_grafico | tojson | safe }};
+    const despesasGrafico = {{ despesas_grafico | tojson | safe }};
+
+    // Criar gráfico apenas se o canvas existir
+    const canvasGrafico = document.getElementById('graficoFinanceiro');
+    if (canvasGrafico) {
+        const ctx = canvasGrafico.getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: mesesGrafico,
+                datasets: [
+                    {
+                        label: 'Receitas',
+                        data: receitasGrafico,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        pointBackgroundColor: '#10b981',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    },
+                    {
+                        label: 'Despesas',
+                        data: despesasGrafico,
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        pointBackgroundColor: '#ef4444',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 20,
+                            font: {
+                                size: 14,
+                                weight: '500'
+                            }
+                        }
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        padding: 12,
+                        titleFont: {
+                            size: 14,
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            size: 13
+                        },
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                const value = context.parsed.y;
+                                // Formatar valor em R$ com separador de milhar e decimal
+                                const formatted = value.toLocaleString('pt-BR', {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                });
+                                label += 'R$ ' + formatted;
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                // Formatar valores do eixo Y
+                                if (value >= 1000) {
+                                    return 'R$ ' + (value / 1000).toFixed(1) + 'k';
+                                }
+                                return 'R$ ' + value.toFixed(0);
+                            },
+                            font: {
+                                size: 12
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            font: {
+                                size: 12
+                            }
+                        },
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                interaction: {
+                    mode: 'nearest',
+                    axis: 'x',
+                    intersect: false
+                }
+            }
+        });
+    }
+
+    // Definir data mínima quando os modais são abertos
+    document.addEventListener('DOMContentLoaded', function() {
+        const contaPagarModal = document.getElementById('addContaPagarModal');
+        if (contaPagarModal) {
+            contaPagarModal.addEventListener('show.bs.modal', function() {
+                const dataInput = contaPagarModal.querySelector('input[name="data_vencimento"]');
+                if (dataInput) {
+                    const today = new Date().toISOString().split('T')[0];
+                    dataInput.setAttribute('min', today);
+                    if (!dataInput.value) {
+                        dataInput.value = today;
+                    }
+                }
+            });
+        }
+
+        const valorReceberModal = document.getElementById('addValorReceberModal');
+        if (valorReceberModal) {
+            valorReceberModal.addEventListener('show.bs.modal', function() {
+                const dataInput = valorReceberModal.querySelector('input[name="data_recebimento"]');
+                if (dataInput) {
+                    const today = new Date().toISOString().split('T')[0];
+                    dataInput.setAttribute('min', today);
+                    if (!dataInput.value) {
+                        dataInput.value = today;
+                    }
+                }
+            });
+        }
+    });
+
+</script>
+{% endblock %}

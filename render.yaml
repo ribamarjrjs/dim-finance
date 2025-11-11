@@ -1,0 +1,26 @@
+services:
+  # Serviço para o Banco de Dados PostgreSQL
+  - type: pserv
+    name: dim-finance-db
+    env: postgres
+    plan: free # Plano gratuito do Render
+    postgres:
+      version: "14"
+
+  # Serviço para a Aplicação Web Flask
+  - type: web
+    name: dim-finance-app
+    env: python
+    plan: free # Plano gratuito do Render
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn app:app"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.6 # Especifique a versão do Python que você usa
+      - key: SECRET_KEY
+        generateValue: true # Gera uma chave secreta segura automaticamente
+      - key: DATABASE_URL
+        fromService:
+          type: pserv
+          name: dim-finance-db
+          property: connectionString # Pega a URL do serviço de banco de dados

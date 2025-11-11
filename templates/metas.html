@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}Minhas Metas - Dim Finance{% endblock %}
+
+{% block styles %}
+    <style>
+        .progress { height: 25px; border-radius: 10px; background-color: #e9ecef; }
+        .progress-bar { border-radius: 10px; font-weight: 600; font-size: 0.9rem; }
+        .meta-card { transition: transform 0.2s; }
+        .meta-card:hover { transform: translateY(-5px); }
+    </style>
+{% endblock %}
+
+{% block content %}
+        <h2 class="page-title">🎯 Minhas Metas</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap">
+                <p class="text-muted mb-0">Crie e acompanhe suas metas de economia.</p>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addMetaModal">
+                    <i class="bi bi-plus-circle"></i> Criar Nova Meta
+                </button>
+            </div>
+        </div>
+
+        <div class="row">
+            {% if metas %}
+                {% for meta in metas %}
+                <div class="col-lg-6 col-md-12 mb-4">
+                    <div class="card p-4 meta-card h-100">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h5 class="card-title">
+                                    {{ meta.nome }}
+                                    {% if meta.status == 'concluida' %}
+                                    <span class="badge bg-success ms-2">Concluída</span>
+                                    {% else %}
+                                    <span class="badge bg-primary ms-2">Ativa</span>
+                                    {% endif %}
+                                </h5>
+                                <p class="card-subtitle mb-2 text-muted">
+                                    Objetivo: <strong class="text-primary">R$ {{ '%.2f'|format(meta.valor_objetivo) }}</strong>
+                                </p>
+                            </div>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-light" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-three-dots-vertical"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a class="dropdown-item" href="{{ url_for('editar_meta', meta_id=meta.id) }}">
+                                            <i class="bi bi-pencil"></i> Editar
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form action="{{ url_for('excluir_meta', meta_id=meta.id) }}" method="post" onsubmit="return confirm('Tem certeza que deseja excluir esta meta?');">
+                                            {{ csrf_token() }}
+                                            <button type="submit" class="dropdown-item text-danger">
+                                                <i class="bi bi-trash"></i> Excluir
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        {% set progresso = (meta.valor_atual / meta.valor_objetivo) * 100 if meta.valor_objetivo > 0 else 0 %}
+                        {% set progresso = 100 if progresso > 100 else progresso %}
+                        
+                        <div class="progress my-3">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: {{ progresso }}%;" aria-valuenow="{{ progresso }}" aria-valuemin="0" aria-valuemax="100">
+                                {{ '%.0f'|format(progresso) }}%
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between text-muted small mb-3">
+                            <span>Guardado: <strong>R$ {{ '%.2f'|format(meta.valor_atual) }}</strong></span>
+                            {% set faltam = meta.valor_objetivo - meta.valor_atual %}
+                            <span>Faltam: <strong>R$ {{ '%.2f'|format(faltam if faltam > 0 else 0) }}</strong></span>
+                        </div>
+
+                        {% if meta.data_limite %}
+                        <p class="small text-muted">
+                            <i class="bi bi-calendar-event"></i> Data limite: {{ meta.data_limite.strftime('%d/%m/%Y') }}
+                        </p>
+                        {% endif %}
+
+                        {% if meta.status == 'concluida' or progresso >= 100 %}
+                        <div class="alert alert-success text-center mt-auto" role="alert">
+                            <i class="bi bi-check-circle-fill"></i> <strong>Meta Concluída!</strong>
+                        </div>
+                        {% else %}
+                        <button class="btn btn-sm btn-outline-success mt-auto" data-bs-toggle="modal" data-bs-target="#addValorMetaModal" data-meta-id="{{ meta.id }}" data-meta-nome="{{ meta.nome }}">
+                            <i class="bi bi-plus-lg"></i> Adicionar Valor
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12">
+                    <div class="text-center py-5">
+                        <p class="text-muted mb-3">Nenhuma meta cadastrada ainda.</p>
+                        <p class="text-muted small mb-4">Crie sua primeira meta para começar a economizar para seus sonhos!</p>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addMetaModal">
+                            <i class="bi bi-plus-circle"></i> Criar Primeira Meta
+                        </button>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Paginação -->
+        {% if pagination %}
+        <div class="d-flex justify-content-center mt-4">
+            {{ pagination.links }}
+        </div>
+        {% endif %}
+
+<!-- MODAL ADICIONAR META -->
+<div class="modal fade" id="addMetaModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Criar Nova Meta</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('add_meta') }}" method="post">
+                    {{ csrf_token() }}
+                    <div class="mb-3">
+                        <label for="metaNome" class="form-label">Nome da Meta <span class="text-danger">*</span></label>
+                        <input type="text" id="metaNome" name="nome" class="form-control" placeholder="Ex: Viagem para a praia" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="metaValorObjetivo" class="form-label">Valor Objetivo <span class="text-danger">*</span></label>
+                        <input type="number" step="0.01" id="metaValorObjetivo" name="valor_objetivo" class="form-control" placeholder="1000.00" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="metaValorInicial" class="form-label">Valor Inicial (Opcional)</label>
+                        <input type="number" step="0.01" id="metaValorInicial" name="valor_inicial" class="form-control" placeholder="0.00">
+                    </div>
+                    <div class="mb-3">
+                        <label for="metaDataLimite" class="form-label">Data Limite (Opcional)</label>
+                        <input type="date" id="metaDataLimite" name="data_limite" class="form-control">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Salvar Meta</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL ADICIONAR VALOR À META -->
+<div class="modal fade" id="addValorMetaModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addValorMetaModalLabel">Adicionar Valor</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addValorMetaForm" method="post">
+                    {{ csrf_token() }}
+                    <p>Você está adicionando valor para a meta: <strong id="modalMetaNome"></strong></p>
+                    <div class="mb-3">
+                        <label for="valorAdicionar" class="form-label">Valor a Adicionar <span class="text-danger">*</span></label>
+                        <input type="number" step="0.01" id="valorAdicionar" name="valor" class="form-control" placeholder="50.00" required>
+                    </div>
+                    <p class="small text-muted">
+                        <i class="bi bi-info-circle"></i> Ao adicionar, uma despesa será criada no seu extrato para registrar a transferência do dinheiro para esta meta.
+                    </p>
+                    <button type="submit" class="btn btn-primary w-100">Adicionar Valor</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Modal para adicionar valor à meta
+        const addValorMetaModal = document.getElementById('addValorMetaModal');
+        if (addValorMetaModal) {
+            addValorMetaModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                const metaId = button.getAttribute('data-meta-id');
+                const metaNome = button.getAttribute('data-meta-nome');
+
+                const modalTitle = addValorMetaModal.querySelector('.modal-title');
+                const modalMetaNome = addValorMetaModal.querySelector('#modalMetaNome');
+                const form = addValorMetaModal.querySelector('#addValorMetaForm');
+
+                modalTitle.textContent = 'Adicionar Valor para ' + metaNome;
+                modalMetaNome.textContent = metaNome;
+                form.action = '/add_valor_meta/' + metaId;
+            });
+        }
+
+        // Definir data mínima para data limite
+        const addMetaModal = document.getElementById('addMetaModal');
+        if (addMetaModal) {
+            addMetaModal.addEventListener('show.bs.modal', function() {
+                const dataInput = addMetaModal.querySelector('input[name="data_limite"]');
+                if (dataInput) {
+                    const today = new Date().toISOString().split('T')[0];
+                    dataInput.setAttribute('min', today);
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

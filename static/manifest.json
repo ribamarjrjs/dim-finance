@@ -1,0 +1,21 @@
+{
+  "name": "Dim Finance",
+  "short_name": "DimFinance",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#2563eb",
+  "description": "Gerencie suas finanças de forma simples e moderna.",
+  "icons": [
+    {
+      "src": "/static/images/default-avatar.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/static/images/default-avatar.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}

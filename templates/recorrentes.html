@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contas Recorrentes - Dim Finance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            background: #f5f7fa;
+            font-family: 'Poppins', sans-serif;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+        .btn-primary {
+            background-color: #2563eb;
+            border: none;
+        }
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+        .btn-success {
+            background-color: #10b981;
+            border: none;
+        }
+        .btn-success:hover {
+            background-color: #059669;
+        }
+        .badge-ativo {
+            background-color: #10b981;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+        }
+        .badge-inativo {
+            background-color: #6b7280;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+        }
+        .frequencia-badge {
+            background-color: #3b82f6;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            text-transform: capitalize;
+        }
+        .profile-dropdown .dropdown-toggle::after {
+            display: none; /* Esconde a seta padrão do Bootstrap */
+        }
+        .profile-dropdown .profile-thumb {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .profile-dropdown .dropdown-menu {
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+        }
+        .profile-dropdown .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            padding: 10px 15px;
+        }
+        .profile-dropdown .dropdown-item i {
+            width: 20px;
+            text-align: center;
+        }
+        .sidebar-profile {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        .sidebar-profile-pic {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 10px;
+        }
+        .sidebar-profile-name {
+            font-weight: 600;
+            color: #fff;
+            font-size: 0.95rem;
+            margin-bottom: 5px;
+        }
+        .sidebar-profile-email {
+            font-size: 0.75rem;
+            color: #cbd5e1;
+        }
+        .sidebar.collapsed .sidebar-profile-name,
+        .sidebar.collapsed .sidebar-profile-email,
+        .sidebar.collapsed .sidebar-profile .btn {
+            display: none;
+        }
+        .sidebar-menu {
+            overflow-y: auto; /* Adiciona rolagem vertical se necessário */
+            flex-grow: 1; /* Permite que o menu cresça para preencher o espaço */
+        }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Recolher/Expandir menu" title="Recolher/Expandir">
+            <i class="bi bi-chevron-left" id="sidebarToggleIcon"></i>
+        </button>
+    </div>
+
+    <div class="sidebar-profile">
+        <img src="{{ user_foto_url }}" alt="Foto de perfil" class="sidebar-profile-pic">
+        <h5 class="sidebar-profile-name">{{ user_name }}</h5>
+        <p class="sidebar-profile-email">{{ user.email }}</p>
+        <a href="{{ url_for('perfil') }}" class="btn btn-sm btn-outline-primary mt-2 w-75">Meu Perfil</a>
+    </div>
+    
+    <ul class="sidebar-menu">
+        <li>
+            <a href="{{ url_for('home') }}" data-tooltip="Dashboard">
+                <i class="bi bi-house-door"></i>
+                <span>Dashboard</span>
+            </a>
+        </li>
+        <li>
+            <a href="{{ url_for('extrato') }}" data-tooltip="Extrato">
+                <i class="bi bi-receipt"></i>
+                <span>Extrato</span>
+            </a>
+        </li>
+        <li>
+            <a href="{{ url_for('contas_pagar') }}" data-tooltip="Contas a Pagar">
+                <i class="bi bi-credit-card"></i>
+                <span>Contas a Pagar</span>
+            </a>
+        </li>
+        <li>
+            <a href="{{ url_for('valores_receber') }}" data-tooltip="Valores a Receber">
+                <i class="bi bi-cash-coin"></i>
+                <span>Valores a Receber</span>
+            </a>
+        </li>
+        <li>
+            <a href="{{ url_for('metas') }}" data-tooltip="Metas">
+                <i class="bi bi-bullseye"></i>
+                <span>Metas</span>
+            </a>
+        </li>
+        <li>
+            <a href="{{ url_for('recorrentes') }}" class="active" data-tooltip="Recorrentes">
+                <i class="bi bi-arrow-repeat"></i>
+                <span>Recorrentes</span>
+            </a>
+        </li>
+    </ul>
+    
+    <div class="sidebar-user">
+        <a href="{{ url_for('logout') }}" class="w-100 text-center">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Sair</span>
+        </a>
+    </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<div class="main-content" id="mainContent">
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">
+            <i class="bi bi-list"></i>
+        </button>
+        <h1 class="top-bar-title">💰 Dim Finance</h1>
+        <div></div> <!-- Placeholder para manter o título centralizado -->
+    </div>
+    
+    <!-- CONTENT WRAPPER -->
+    <div class="content-wrapper">
+
+    <!-- TÍTULO DA PÁGINA -->
+    <h2 class="page-title">🔄 Contas Recorrentes</h2>
+
+    <!-- MENSAGENS FLASH -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'danger' else 'success' if category == 'success' else 'warning' if category == 'warning' else 'info' }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- CABEÇALHO -->
+    <div class="card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addRecorrenteModal">
+                <i class="bi bi-plus-circle"></i> Adicionar Recorrente
+            </button>
+        </div>
+        <p class="text-muted mb-0">Gerencie suas contas que se repetem periodicamente. As contas são geradas automaticamente quando a data de vencimento chega.</p>
+    </div>
+
+    <!-- TABELA DE RECORRENTES -->
+    <div class="card p-4">
+        <h5 class="mb-3">Contas Recorrentes ({{ recorrentes|length }})</h5>
+        {% if recorrentes %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Descrição</th>
+                        <th>Valor</th>
+                        <th>Frequência</th>
+                        <th>Dia Vencimento</th>
+                        <th>Próxima Data</th>
+                        <th>Status</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in recorrentes %}
+                    {% set rec = item.recorrente %}
+                    {% set proxima_data = item.proxima_data %}
+                    <tr>
+                        <td>
+                            <strong>{{ rec.descricao }}</strong>
+                            {% if rec.data_fim %}
+                                <br><small class="text-muted">Até {{ rec.data_fim.strftime('%d/%m/%Y') }}</small>
+                            {% endif %}
+                        </td>
+                        <td><strong class="text-danger">R$ {{ '%.2f'|format(rec.valor) }}</strong></td>
+                        <td>
+                            <span class="frequencia-badge">{{ rec.frequencia }}</span>
+                        </td>
+                        <td>{{ rec.dia_vencimento }}º</td>
+                        <td>
+                            {% if proxima_data %}
+                                <strong>{{ proxima_data.strftime('%d/%m/%Y') }}</strong>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if rec.ativo %}
+                                <span class="badge-ativo">Ativa</span>
+                            {% else %}
+                                <span class="badge-inativo">Inativa</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group" role="group">
+                                <a href="{{ url_for('editar_recorrente', recorrente_id=rec.id) }}" class="btn btn-primary btn-sm" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form action="/toggle_recorrente/{{ rec.id }}" method="post" class="d-inline">
+                                    {{ csrf_token() }}
+                                    <button type="submit" class="btn btn-warning btn-sm" title="{{ 'Desativar' if rec.ativo else 'Ativar' }}">
+                                        <i class="bi bi-{{ 'pause' if rec.ativo else 'play' }}-fill"></i>
+                                    </button>
+                                </form>
+                                <form action="/excluir_recorrente/{{ rec.id }}" method="post" class="d-inline" onsubmit="return confirm('Tem certeza que deseja excluir esta conta recorrente?');">
+                                    {{ csrf_token() }}
+                                    <button type="submit" class="btn btn-danger btn-sm" title="Excluir">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <p class="text-muted mb-3">Nenhuma conta recorrente cadastrada.</p>
+            <p class="text-muted small mb-4">Cadastre contas que se repetem periodicamente (ex: aluguel, internet, telefone). As contas serão geradas automaticamente quando a data de vencimento chegar.</p>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addRecorrenteModal">
+                <i class="bi bi-plus-circle"></i> Adicionar Primeira Recorrente
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+<!-- MODAL ADICIONAR RECORRENTE -->
+<div class="modal fade" id="addRecorrenteModal" tabindex="-1">
+    <!-- ... conteúdo do modal ... -->
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Adicionar Conta Recorrente</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form action="/add_recorrente" method="post">
+                    {{ csrf_token() }}
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label">Descrição <span class="text-danger">*</span></label>
+                            <input type="text" name="descricao" class="form-control" placeholder="Ex: Aluguel, Internet, Telefone..." required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Valor <span class="text-danger">*</span></label>
+                            <input type="number" step="0.01" name="valor" class="form-control" placeholder="0.00" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Dia do Vencimento <span class="text-danger">*</span></label>
+                            <input type="number" name="dia_vencimento" class="form-control" min="1" max="31" placeholder="1-31" required>
+                            <small class="text-muted">Dia do mês em que a conta vence</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Frequência <span class="text-danger">*</span></label>
+                            <select name="frequencia" class="form-select" required>
+                                <option value="">Selecione...</option>
+                                <option value="semanal">Semanal</option>
+                                <option value="quinzenal">Quinzenal</option>
+                                <option value="mensal" selected>Mensal</option>
+                                <option value="bimestral">Bimestral</option>
+                                <option value="trimestral">Trimestral</option>
+                                <option value="semestral">Semestral</option>
+                                <option value="anual">Anual</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Data de Início <span class="text-danger">*</span></label>
+                            <input type="date" name="data_inicio" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Data de Fim (Opcional)</label>
+                            <input type="date" name="data_fim" class="form-control">
+                            <small class="text-muted">Deixe em branco se não tiver data de fim</small>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check mt-4">
+                                <input class="form-check-input" type="checkbox" name="ativo" id="ativo" checked>
+                                <label class="form-check-label" for="ativo">
+                                    Ativa
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary w-100">Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }} <!-- Inclui scripts do base.html, se houver -->
+<script>
+    // Auto-dismiss alerts após 5 segundos
+    document.addEventListener('DOMContentLoaded', function() {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(function(alert) {
+            setTimeout(function() {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            }, 5000);
+        });
+
+        // Definir data mínima quando o modal é aberto
+        const addRecorrenteModal = document.getElementById('addRecorrenteModal');
+        if (addRecorrenteModal) {
+            addRecorrenteModal.addEventListener('show.bs.modal', function() {
+                const dataInicioInput = addRecorrenteModal.querySelector('input[name="data_inicio"]');
+                const dataFimInput = addRecorrenteModal.querySelector('input[name="data_fim"]');
+                const today = new Date().toISOString().split('T')[0];
+                
+                if (dataInicioInput) {
+                    dataInicioInput.setAttribute('min', today);
+                    if (!dataInicioInput.value) {
+                        dataInicioInput.value = today;
+                    }
+                }
+                
+                if (dataFimInput) {
+                    dataFimInput.setAttribute('min', today);
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,858 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Poppins", sans-serif;
+}
+
+body {
+    background: #f8fafc;
+    color: #1e1f26;
+}
+
+/* ===== HEADER ===== */
+header {
+    background: #111827;
+    color: #fff;
+    padding: 18px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+header h1 {
+    font-weight: 600;
+    font-size: 1.4rem;
+    letter-spacing: 0.5px;
+}
+
+.user-area {
+    display: flex;
+    align-items: center;
+}
+
+.user-area span {
+    margin-left: 20px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.user-area span:hover {
+    opacity: 0.8;
+}
+
+/* ===== DASHBOARD CARDS ===== */
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    padding: 25px;
+}
+
+.card {
+    background: #fff;
+    padding: 20px;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    transition: 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+}
+
+.card h3 {
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+.card p {
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+
+.green { border-top: 4px solid #10b981; }
+.red { border-top: 4px solid #ef4444; }
+.blue { border-top: 4px solid #3b82f6; }
+.yellow { border-top: 4px solid #fbbf24; }
+
+/* ===== SEÇÕES ===== */
+section {
+    background: #fff;
+    margin: 20px 25px;
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+}
+
+section h2 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #111827;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+ul {
+    list-style: none;
+    margin-top: 5px;
+    color: #555;
+}
+
+button {
+    margin-top: 12px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #2563eb, #1e40af);
+    color: #fff;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+button:hover {
+    background: linear-gradient(90deg, #1e40af, #1d4ed8);
+    transform: scale(1.02);
+}
+
+/* ===== GRÁFICO ===== */
+.chart {
+    text-align: center;
+    padding-bottom: 30px;
+}
+
+/* ===== FOOTER ===== */
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #6b7280;
+    font-size: 0.9rem;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 260px;
+    background: #1e293b;
+    color: #fff;
+    transition: width 0.3s ease, transform 0.3s ease;
+    z-index: 1000;
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar::-webkit-scrollbar {
+    width: 4px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.2);
+    border-radius: 2px;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255,255,255,0.3);
+}
+
+.sidebar.collapsed {
+    width: 70px;
+}
+
+.sidebar.collapsed .sidebar-menu a span,
+.sidebar.collapsed .sidebar-header h3,
+.sidebar.collapsed .sidebar-user-info,
+.sidebar.collapsed .sidebar-user a span {
+    opacity: 0;
+    width: 0;
+    max-width: 0;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+}
+
+.sidebar.collapsed .sidebar-menu a {
+    justify-content: center;
+    padding: 12px;
+}
+
+.sidebar.collapsed .sidebar-menu a i {
+    margin-right: 0;
+}
+
+.sidebar.collapsed .sidebar-user a {
+    justify-content: center;
+    padding: 10px;
+}
+
+.sidebar.collapsed .sidebar-user a i {
+    margin-right: 0;
+}
+
+.sidebar-header {
+    padding: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 70px;
+}
+
+.sidebar-header h3 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin: 0;
+    color: #fff;
+    white-space: nowrap;
+    transition: opacity 0.3s ease;
+    flex: 1;
+}
+
+.sidebar-toggle {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 5px;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    transition: background 0.2s, transform 0.3s ease;
+    margin-left: 10px;
+    flex-shrink: 0;
+}
+
+.sidebar-toggle:hover {
+    background: rgba(255,255,255,0.1);
+}
+
+.sidebar-toggle i {
+    transition: transform 0.3s ease;
+}
+
+.sidebar.collapsed .sidebar-toggle i {
+    transform: rotate(180deg);
+}
+
+.sidebar-close {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    transition: background 0.2s;
+}
+
+.sidebar-close:hover {
+    background: rgba(255,255,255,0.1);
+}
+
+.sidebar-menu {
+    padding: 20px 0;
+    list-style: none;
+    flex: 1;
+    min-height: 0;
+}
+
+.sidebar-menu li {
+    margin: 5px 0;
+}
+
+.sidebar-menu a {
+    display: flex;
+    align-items: center;
+    padding: 12px 20px;
+    color: #cbd5e1;
+    text-decoration: none;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+    white-space: nowrap;
+    position: relative;
+}
+
+.sidebar.collapsed .sidebar-menu a::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 100%;
+    margin-left: 10px;
+    background: #1e293b;
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 6px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 1000;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    font-size: 0.9rem;
+}
+
+.sidebar.collapsed .sidebar-menu a:hover::after {
+    opacity: 1;
+}
+
+.sidebar-menu a span {
+    transition: opacity 0.3s ease, width 0.3s ease, max-width 0.3s ease, margin 0.3s ease, padding 0.3s ease;
+    opacity: 1;
+    display: inline-block;
+    margin-left: 0;
+    padding-left: 0;
+}
+
+.sidebar-menu a:hover {
+    background: rgba(255,255,255,0.05);
+    color: #fff;
+    border-left-color: #2563eb;
+}
+
+.sidebar-menu a.active {
+    background: rgba(37, 99, 235, 0.1);
+    color: #60a5fa;
+    border-left-color: #2563eb;
+    font-weight: 500;
+}
+
+.sidebar-menu a i {
+    margin-right: 12px;
+    font-size: 1.1rem;
+    width: 20px;
+    text-align: center;
+}
+
+.sidebar-user {
+    padding: 20px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    margin-top: auto;
+    flex-shrink: 0;
+}
+
+.sidebar-user-info {
+    margin-bottom: 15px;
+}
+
+.sidebar-user-info p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #94a3b8;
+}
+
+.sidebar-user-info strong {
+    color: #fff;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.sidebar-user a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 20px;
+    background: rgba(239, 68, 68, 0.1);
+    color: #fca5a5;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.2s;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    white-space: nowrap;
+}
+
+.sidebar-user a span {
+    transition: opacity 0.3s ease, width 0.3s ease, max-width 0.3s ease, margin 0.3s ease, padding 0.3s ease;
+    opacity: 1;
+    display: inline-block;
+    margin-left: 8px;
+}
+
+.sidebar-user a:hover {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fff;
+}
+
+/* ===== SIDEBAR OVERLAY ===== */
+.sidebar-overlay {
+    display: none;
+    opacity: 0;
+    pointer-events: none;
+}
+.sidebar.open ~ .sidebar-overlay {
+    display: block;
+    opacity: 1;
+    pointer-events: auto;
+    background: rgba(0,0,0,0.3);
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh; z-index: 999;
+}
+
+/* ===== MAIN CONTENT ===== */
+.main-content {
+    margin-left: 260px;
+    transition: margin-left 0.3s ease;
+    min-height: 100vh;
+    background: #f5f7fa;
+}
+
+.main-content.sidebar-collapsed {
+    margin-left: 70px;
+}
+
+/* ===== TOP BAR ===== */
+.top-bar {
+    background: #fff;
+    padding: 15px 25px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.menu-toggle {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: #1e293b;
+    cursor: pointer;
+    padding: 5px 10px;
+    display: none;
+}
+
+.top-bar-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 0;
+}
+
+.content-wrapper {
+    padding: 25px;
+}
+
+/* ===== RESPONSIVIDADE ===== */
+@media (max-width: 768px) {
+    .sidebar {
+        transform: translateX(-100%);
+        width: 260px !important;
+    }
+    
+    .sidebar.open {
+        transform: translateX(0);
+    }
+    
+    .sidebar.collapsed {
+        width: 260px !important;
+    }
+    
+    .main-content {
+        margin-left: 0 !important;
+    }
+    
+    .main-content.sidebar-collapsed {
+        margin-left: 0 !important;
+    }
+    
+    .menu-toggle {
+        display: block;
+        min-width: 44px;
+        min-height: 44px;
+        font-size: 1.5rem;
+    }
+    
+    .content-wrapper {
+        padding: 15px;
+    }
+    
+    .sidebar-toggle {
+        display: none;
+    }
+    
+    /* Melhorias gerais para tablets e mobile */
+    body {
+        font-size: 15px;
+    }
+    
+    .btn {
+        min-height: 38px;
+        font-size: 0.9rem;
+        padding: 7px 14px;
+    }
+    
+    .btn-sm {
+        min-height: 34px;
+        font-size: 0.85rem;
+        padding: 6px 12px;
+    }
+    
+    .form-control, .form-select {
+        font-size: 16px; /* Evita zoom automático no iOS */
+        padding: 9px 12px;
+    }
+    
+    /* Tabelas responsivas */
+    .table-responsive {
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    .table {
+        font-size: 0.9rem;
+    }
+    
+    /* Cards mais compactos */
+    .card {
+        margin-bottom: 1rem;
+        padding: 15px;
+    }
+    
+    /* Títulos menores */
+    h2 {
+        font-size: 1.3rem;
+    }
+    
+    h3 {
+        font-size: 1.1rem;
+    }
+    
+    /* Melhor espaçamento em formulários */
+    .row.g-3 > * {
+        margin-bottom: 0.75rem;
+    }
+    
+    .content-wrapper {
+        padding: 12px;
+    }
+}
+
+@media (max-width: 600px) {
+    /* Reduzir tamanhos gerais - MUITO COMPACTO */
+    body {
+        font-size: 13px;
+        line-height: 1.4;
+    }
+    
+    header h1 {
+        font-size: 0.9rem;
+    }
+    
+    .card {
+        padding: 10px;
+        margin-bottom: 10px;
+        border-radius: 10px;
+    }
+    
+    section {
+        margin: 6px;
+        padding: 10px;
+    }
+    
+    /* Botões MUITO compactos mas ainda touch-friendly */
+    .btn {
+        min-height: 34px;
+        padding: 5px 10px;
+        font-size: 0.8rem;
+        line-height: 1.3;
+    }
+    
+    .btn-sm {
+        min-height: 30px;
+        padding: 4px 8px;
+        font-size: 0.75rem;
+        line-height: 1.2;
+    }
+    
+    .btn-lg {
+        min-height: 36px;
+        padding: 6px 14px;
+        font-size: 0.85rem;
+    }
+    
+    /* Formulários MUITO compactos */
+    .form-control, .form-select {
+        font-size: 16px; /* Mantém 16px para evitar zoom no iOS */
+        min-height: 36px;
+        padding: 6px 10px;
+    }
+    
+    .form-label {
+        font-size: 0.8rem;
+        margin-bottom: 3px;
+        font-weight: 500;
+    }
+    
+    /* Tabelas MUITO compactas */
+    .table {
+        font-size: 0.8rem;
+    }
+    
+    .table th, .table td {
+        padding: 6px 5px;
+    }
+    
+    .table th {
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    
+    /* Top bar MUITO compacta */
+    .top-bar {
+        padding: 8px 10px;
+    }
+    
+    .top-bar-title {
+        font-size: 0.9rem;
+    }
+    
+    .menu-toggle {
+        font-size: 1.2rem;
+        min-width: 36px;
+        min-height: 36px;
+        padding: 4px 6px;
+    }
+    
+    /* Conteúdo MUITO compacto */
+    .content-wrapper {
+        padding: 8px;
+    }
+    
+    /* Sidebar MUITO compacta */
+    .sidebar-menu a {
+        padding: 8px 12px;
+        min-height: 40px;
+        font-size: 0.85rem;
+    }
+    
+    .sidebar-menu a i {
+        font-size: 0.9rem;
+        margin-right: 8px;
+    }
+    
+    .sidebar-user a {
+        min-height: 40px;
+        padding: 8px 12px;
+        font-size: 0.85rem;
+    }
+    
+    .sidebar-profile {
+        padding: 10px;
+    }
+    
+    .sidebar-profile-pic {
+        width: 55px;
+        height: 55px;
+        margin-bottom: 8px;
+    }
+    
+    .sidebar-profile-name {
+        font-size: 0.8rem;
+        margin-bottom: 3px;
+    }
+    
+    .sidebar-profile-email {
+        font-size: 0.7rem;
+    }
+    
+    .sidebar-profile .btn {
+        font-size: 0.75rem;
+        padding: 4px 8px;
+        min-height: 30px;
+    }
+    
+    /* Cards MUITO compactos */
+    .card h3, .card h5 {
+        font-size: 0.85rem;
+    }
+    
+    .card h2 {
+        font-size: 1rem;
+    }
+    
+    /* Títulos MUITO menores */
+    h1 {
+        font-size: 1.2rem;
+    }
+    
+    h2 {
+        font-size: 1.1rem;
+    }
+    
+    h3 {
+        font-size: 0.95rem;
+    }
+    
+    h4 {
+        font-size: 0.9rem;
+    }
+    
+    h5 {
+        font-size: 0.85rem;
+    }
+    
+    h6 {
+        font-size: 0.8rem;
+    }
+    
+    /* Espaçamentos MUITO reduzidos */
+    .mb-4 {
+        margin-bottom: 0.75rem !important;
+    }
+    
+    .mb-3 {
+        margin-bottom: 0.5rem !important;
+    }
+    
+    .mb-2 {
+        margin-bottom: 0.4rem !important;
+    }
+    
+    .mt-4 {
+        margin-top: 0.75rem !important;
+    }
+    
+    .mt-3 {
+        margin-top: 0.5rem !important;
+    }
+    
+    .p-4 {
+        padding: 10px !important;
+    }
+    
+    .p-3 {
+        padding: 8px !important;
+    }
+    
+    .p-2 {
+        padding: 6px !important;
+    }
+    
+    .px-3 {
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+    }
+    
+    .py-3 {
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+    }
+    
+    /* Botões em grupos MUITO compactos */
+    .btn-group .btn {
+        padding: 5px 8px;
+        font-size: 0.75rem;
+        min-height: 32px;
+    }
+    
+    /* Todos os botões menores */
+    button.btn, a.btn, input.btn {
+        min-height: 34px;
+        padding: 5px 10px;
+        font-size: 0.8rem;
+    }
+    
+    /* Botões com ícones */
+    .btn i {
+        font-size: 0.85rem;
+    }
+    
+    /* Badges menores */
+    .badge {
+        font-size: 0.7rem;
+        padding: 3px 6px;
+    }
+    
+    /* Alertas MUITO compactos */
+    .alert {
+        padding: 8px 10px;
+        font-size: 0.85rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    /* Modais MUITO compactos */
+    .modal-body {
+        padding: 12px;
+    }
+    
+    .modal-header {
+        padding: 10px 12px;
+    }
+    
+    .modal-title {
+        font-size: 0.95rem;
+    }
+    
+    /* Inputs em grupos */
+    .input-group {
+        font-size: 0.85rem;
+    }
+    
+    .input-group-text {
+        font-size: 0.8rem;
+        padding: 6px 10px;
+    }
+    
+    /* Listas compactas */
+    .list-group-item {
+        padding: 8px 10px;
+        font-size: 0.85rem;
+    }
+    
+    /* Dropdowns compactos */
+    .dropdown-menu {
+        font-size: 0.85rem;
+    }
+    
+    .dropdown-item {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+    }
+    
+    /* Grid mais compacto */
+    .row {
+        margin-left: -5px;
+        margin-right: -5px;
+    }
+    
+    .row > * {
+        padding-left: 5px;
+        padding-right: 5px;
+    }
+    
+    /* Espaçamento entre colunas */
+    .col-md-3, .col-md-4, .col-md-6, .col-md-12 {
+        margin-bottom: 0.5rem;
+    }
+}
+
+.alert-success { background: #10b981 !important; color: white !important; }
+.alert-danger { background: #ef4444 !important; color: white !important; }
+.alert-info { background: #3b82f6 !important; color: white !important; }

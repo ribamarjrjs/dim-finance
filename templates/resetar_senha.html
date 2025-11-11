@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5" style="max-width: 400px;">
+    <h3 class="mb-4">Redefinir Senha</h3>
+    <form method="POST">
+        {{ csrf_token() }}
+        <div class="mb-3">
+            <label for="senha" class="form-label">Nova senha</label>
+            <input type="password" class="form-control" id="senha" name="senha" required minlength="6" autofocus>
+        </div>
+        <button type="submit" class="btn btn-success w-100">Redefinir senha</button>
+        <a href="{{ url_for('login') }}" class="btn btn-link w-100 mt-2">Voltar ao login</a>
+    </form>
+</div>
+{% endblock %}

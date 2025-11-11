@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Meta - Dim Finance{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h2 class="page-title">✏️ Editar Meta</h2>
+            
+            <a href="{{ url_for('metas') }}" class="btn btn-link mb-3">
+                <i class="bi bi-arrow-left"></i> Voltar para Metas
+            </a>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="card p-4">
+                <form method="POST">
+                    {{ csrf_token() }}
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label">Nome da Meta <span class="text-danger">*</span></label>
+                            <input type="text" name="nome" class="form-control" value="{{ meta.nome }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Valor Objetivo <span class="text-danger">*</span></label>
+                            <input type="number" step="0.01" name="valor_objetivo" class="form-control" value="{{ meta.valor_objetivo }}" required>
+                            <small class="text-muted">Valor atual: R$ {{ '%.2f'|format(meta.valor_atual) }}</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Data Limite (Opcional)</label>
+                            <input type="date" name="data_limite" class="form-control" value="{{ meta.data_limite.strftime('%Y-%m-%d') if meta.data_limite else '' }}" min="{{ data_hoje.strftime('%Y-%m-%d') }}">
+                        </div>
+                        <div class="col-12">
+                            <div class="alert alert-info">
+                                <strong>Status:</strong> 
+                                {% if meta.status == 'concluida' %}
+                                    <span class="badge bg-success">Concluída</span>
+                                {% else %}
+                                    <span class="badge bg-primary">Ativa</span>
+                                {% endif %}
+                                <br>
+                                <strong>Progresso:</strong> R$ {{ '%.2f'|format(meta.valor_atual) }} / R$ {{ '%.2f'|format(meta.valor_objetivo) }}
+                                ({{ '%.1f'|format((meta.valor_atual / meta.valor_objetivo) * 100) if meta.valor_objetivo > 0 else 0 }}%)
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Salvar Alterações
+                            </button>
+                            <a href="{{ url_for('metas') }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Voltar
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
